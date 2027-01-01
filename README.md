@@ -54,6 +54,18 @@ The category endpoints are:
 
 Interactive API documentation is available at [`http://localhost:8080/docs`](http://localhost:8080/docs). The raw OpenAPI 3.1.2 document is available at [`/openapi.yaml`](http://localhost:8080/openapi.yaml) and in [`docs/openapi.yaml`](docs/openapi.yaml). The Swagger UI loads its assets from jsDelivr, so viewing `/docs` requires internet access.
 
+The same category services are also available through GraphQL at `POST /graphql`.
+For example:
+
+```json
+{"query":"query { categories(page: 1, perPage: 10) { total items { id name isActive } } }"}
+```
+
+Supported GraphQL operations are `category`, `categories`, `createCategory`,
+`updateCategory`, and `deleteCategory`. GraphQL is an additional input interface;
+it reuses the existing application use cases and repository, so REST and
+GraphQL follow the same validation and soft-delete rules.
+
 Example requests are in [`requests/categories.http`](requests/categories.http) and can be run from GoLand or another HTTP client that supports `.http` files.
 
 ### REST conventions

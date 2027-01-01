@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:8080
-@categoryId = 453b23f6-806e-4aa6-98c1-d1f2894dc207
+@categoryId = 453b23f6-806e-4aa6-98c1-d1f2894dc208
 
 ### Criar categoria
 POST {{baseUrl}}/categories
