@@ -19,6 +19,7 @@ import (
 	updatecategory "github.com/danyukod/codeflix-catalog-admin/internal/application/category/update"
 	"github.com/danyukod/codeflix-catalog-admin/internal/infrastructure/category"
 	"github.com/danyukod/codeflix-catalog-admin/internal/infrastructure/database"
+	graphqlinterface "github.com/danyukod/codeflix-catalog-admin/internal/interfaces/graphql"
 	apphttp "github.com/danyukod/codeflix-catalog-admin/internal/interfaces/http"
 	categorycontroller "github.com/danyukod/codeflix-catalog-admin/internal/interfaces/http/controller/category"
 	"gopkg.in/yaml.v3"
@@ -174,14 +175,17 @@ func connectDatabase(ctx context.Context, cfg DatabaseConfig) (*database.Connect
 
 func newHTTPServer(cfg ServerConfig, db *sql.DB) *http.Server {
 	repo := category.NewRepository(db)
-	controller := categorycontroller.NewController(
-		createcategory.NewCreateCategoryUseCase(repo),
-		listcategory.NewListCategoryUseCase(repo),
-		getcategory.NewGetCategoryByIdUseCase(repo),
-		updatecategory.NewUpdateCategoryUsecase(repo),
-		deletecategory.NewDeleteCategoryUseCase(repo),
-	)
-	return &http.Server{Addr: fmt.Sprintf("%s:%d", cfg.Host, cfg.Port), Handler: apphttp.NewRouter(controller)}
+	create := createcategory.NewCreateCategoryUseCase(repo)
+	list := listcategory.NewListCategoryUseCase(repo)
+	get := getcategory.NewGetCategoryByIdUseCase(repo)
+	update := updatecategory.NewUpdateCategoryUsecase(repo)
+	delete := deletecategory.NewDeleteCategoryUseCase(repo)
+	controller := categorycontroller.NewController(create, list, get, update, delete)
+	graphqlServer, err := graphqlinterface.NewServer(graphqlinterface.Services{Create: create, List: list, Get: get, Update: update, Delete: delete})
+	if err != nil {
+		panic(fmt.Sprintf("create GraphQL server: %v", err))
+	}
+	return &http.Server{Addr: fmt.Sprintf("%s:%d", cfg.Host, cfg.Port), Handler: apphttp.NewRouter(controller, graphqlServer)}
 }
 
 func serveHTTP(server *http.Server) {
